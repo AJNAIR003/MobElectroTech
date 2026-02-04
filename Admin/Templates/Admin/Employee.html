@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Registration</title>
+</head>
+<body>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <table border="2">
+            <tr><td colspan="2" align="center">Employee Registration</td></tr>
+            <tr>
+                <td>Name</td>
+                <td><input required type="text" name="txt_name" value="{{editdata.employee_name}}" title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$"></td>
+
+            </tr>
+            <tr>
+                <td>Gender</td>
+                <td><input type="radio" id="male" name="gender" value="male">
+                    <label for="male">Male</label><br>
+                    <input type="radio" id="female" name="gender" value="female">
+                    <label for="female">Female</label><br>
+                    <input type="radio" id="other" name="gender" value="other">
+                    <label for="other">Other</label></td>
+
+            </tr>
+            <tr>
+                <td>Contact</td>
+                <td><input required  type="number" name="txt_contact" value="{{editdata.employee_contact}}" pattern="[7-9]{1}[0-9]{9}" title="Phone number with 7-9 and remaing 9 digit with 0-9" ></td>
+
+            </tr>
+             <tr>
+                <td>DOJ</td>
+                <td><input required type="date" name="txt_date" value="{{editdata.employee_doj}}"></td>
+
+            </tr>
+            
+             <tr>
+                <td>Department</td>
+                <td><select name="department" id="" required>
+                <option value="">Select Department</option>
+                {% for i in departmentdata %}
+                <option value="{{i.id}}">{{ i.dept_name }}</option>
+                {% endfor %}
+                </td>
+            </tr>
+            </select>
+               <tr>
+                <td>Designation</td>
+                <td><select name="designation" id="" required>
+                <option value="">Select Designation</option>
+                {% for i in designationdata %}
+                <option value="{{i.id}}">{{ i.desig_name }}</option>
+                {% endfor %}
+                </td>
+            </tr>
+            </select>
+             <tr>
+                <td>Salary</td>
+                <td><input required type="number" name="txt_salary" value="{{editdata.employee_salary}}"></td>
+                
+
+            </tr>
+            <tr>
+                <td colspan="2" align="center"> <input type="submit">
+                 <input type="submit" value="Cancel"></td>
+                
+
+            </tr>
+        </table>
+        <br>
+        <table border="2">
+            <tr><td colspan="10" align="center">Employee Details</td></tr>
+            <tr>
+                <td>Sno</td>
+                <td>Name</td>
+                <td>Gender</td>
+                <td>Contact</td>
+                <td>DOJ</td>
+                <td>Department</td>
+                <td>Designation</td>
+                <td>Salary</td>
+                <td colspan="2" align="center">Action</td>
+            </tr>
+            {% for i in employeedata %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.employee_name}}</td>
+                <td>{{ i.employee_gender }}</td>
+                <td>{{ i.employee_contact }}</td>
+                <td>{{ i.employee_doj}}</td>
+                <td>{{ i.department.dept_name}}</td>
+                <td>{{ i.designation.desig_name}}</td>
+                <td>{{ i.employee_salary}}</td>
+                <td><a href="{% url 'Admin:editemployee' i.id %}">Edit</a></td>
+                <td><a href="{% url 'Admin:delemployee' i.id %}">Delete</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+    </form>
+</body>
+  {% if msg %}
+        <script> alert("{{msg}}")
+        window.location="{% url 'Admin:Employee' %}"
+        </script>
+        {% endif  %}
+</html>

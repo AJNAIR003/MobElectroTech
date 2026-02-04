@@ -1,0 +1,206 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Service</title>
+
+<style>
+/* =========================
+   SELLER MY SERVICE PAGE STYLES
+   ========================= */
+
+/* Center the content */
+body form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+/* Headings */
+h1, h2 {
+    text-align: center;
+    color: #111827;
+    margin-bottom: 20px;
+}
+
+/* Tables styling */
+table {
+    width: 100%;
+    max-width: 700px;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Table headers */
+table th {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Table cells */
+table td {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Input fields and selects */
+input[type="text"], select {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Submit button */
+input[type="submit"] {
+    padding: 10px 25px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+input[type="submit"]:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Action links */
+table a {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 15px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6);
+    color: #fff;
+    font-size: 12px;
+    transition: 0.3s ease;
+}
+
+table a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Hover effect for table rows */
+table tr:hover td {
+    background: #f9fafb;
+    transition: 0.2s ease;
+}
+
+/* Responsive tables */
+@media (max-width: 700px) {
+    table {
+        display: block;
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    input[type="submit"] {
+        width: 100%;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <form method="POST">
+        <center><h1>My Service</h1>
+        {% csrf_token %}
+       <table border="2">
+        <tr>
+            <td>Category</td>
+            <td>
+                <select name="sel_category" id="sel_category" required >
+                    <option value="">--Select Category--</option>
+                    {% for c in categorydata %}
+                    <option value="{{c.id}}">{{c.category_name}}</option>
+                    {% endfor %}
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <td>Service</td>
+            <td>
+            <select name="sel_service" id="sel_service" required >
+                <option value="">Select Service</option>
+            </select>
+            </td>
+        </tr>
+        <tr>
+            <td>Amount</td>
+            <td><input required type="text" name="txt_amount" id="txt_amount"></td>
+        </tr>
+        <tr>
+                <td colspan="2" align="center"><input type="submit" value="Submit"></td>
+        </tr>
+       </table>
+       
+         <h2>Service Details</h2>
+       <table border="2">
+        <tr>
+            <th>SID</th>
+            <th>Category Name</th>
+            <th>Service Name</th>
+            <th>Amount</th>
+            <th>Action</th>
+        </tr>
+        {% for s in sellerservicedata %}
+        <tr>
+            <td>{{s.id}}</td>
+            <td>{{s.service.category.category_name}}</td>
+            <td>{{s.service.service_name}}</td>
+            <td>{{s.sellerservice_amount}}</td>
+            <td><a href="{% url 'Seller:deleteservice' s.id %}">Delete</a></td>
+        </tr>
+        {% endfor %}
+         </table>
+        </center>
+    </form>
+   
+</body>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function(){
+         $('#sel_category').change(function(){
+            var serviceid=$(this).val();
+            var ur = "{% url 'Seller:Ajaxservice' %}"
+            $.ajax({
+            url: ur,
+            data: { 'serviceid': serviceid },
+            success: function (data) {
+                $('#sel_service').html(data);
+                }
+            });
+        });
+    });
+</script>
+</html>
+ {% if msg %}
+        <script> alert("{{msg}}")
+        window.location="{% url 'Seller:myservices' %}"
+        </script>
+        {% endif  %}
+
+
+{% endblock %}

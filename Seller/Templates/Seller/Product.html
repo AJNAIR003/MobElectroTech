@@ -1,0 +1,270 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product</title>
+<style>
+/* =========================
+   SELLER PRODUCT PAGE STYLES
+   ========================= */
+
+/* Center the page content */
+body center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Headings */
+h1 {
+    font-size: 24px;
+    color: #111827;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+/* Form and tables */
+form table, table {
+    width: 100%;
+    max-width: 1000px;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* Table header styling */
+form table tr:first-child td,
+table tr:first-child td,
+table tr:first-child th {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Table cells */
+form table td, table td, table th {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Input fields */
+input[type="text"],
+input[type="number"],
+input[type="file"],
+textarea,
+select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* Submit buttons */
+input[type="submit"] {
+    padding: 10px 25px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 5px;
+    transition: 0.3s ease;
+}
+
+input[type="submit"]:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Images in table */
+table img {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 3px;
+}
+
+/* Links in table action */
+table a {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 15px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6);
+    color: #fff;
+    font-size: 12px;
+    margin: 2px;
+    transition: 0.3s ease;
+}
+
+table a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Table row hover */
+table tr:hover td {
+    background: #f9fafb;
+    transition: 0.2s ease;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    form table, table {
+        width: 100%;
+        display: block;
+        overflow-x: auto;
+    }
+
+    table img {
+        width: 80px;
+        height: 80px;
+    }
+
+    input[type="submit"] {
+        width: 100%;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <center><h1>Product Page</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <table border="2">
+            <tr>
+                <td>Name</td>
+                <td><input required type="text" id="name" name="name"  title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$" ></td>
+            </tr>
+            <tr>
+                <td>Details</td>
+                <td><textarea required id="details" name="details"></textarea></td>
+            </tr>
+            <tr>
+                <td>Price</td>
+                <td><input required type="number" id="price" name="price" ></td>
+            </tr>
+            <tr>
+                <td>Photo</td>
+                <td><input required type="file" id="photo" name="photo"></td>
+            </tr>
+            <tr>
+                <td>category</td>
+                <td>
+                    <select name="sel_category" id="sel_category" required>
+                        <option value="">Select Category</option>
+                        {% for i in categorydata %}
+                        <option value="{{i.id}}">{{ i.category_name }}</option>
+                        {% endfor %}
+                </td>
+            </tr>
+            <tr>
+                <td>Subcategory</td>
+                <td><select name="sel_subcategory" id="sel_subcategory" required>
+                    <option value="">Select Subcategory</option>
+            </tr>
+            <tr>
+                <td>Brand</td>
+                <td><select name="sel_brand" id="sel_brand" required>
+                    <option value="">Select Brand</option>
+                    {% for i in branddata %}
+                    <option value="{{i.id}}">{{ i.brand_name }}</option>
+                    {% endfor %}
+            </tr>
+            <tr>
+                <td>Model</td>
+                <td><select name="sel_model" id="sel_model" required>
+                    <option value="">Select Model</option>  
+            </tr>
+            <tr>
+                <td colspan="2" align="center"><input type="submit" value="Submit"></td>
+            </tr>
+        </table>
+<h1>View Product</h1>
+    <table border="2">
+        <tr>
+            <td>SNO</td>
+            <td>Name</td>
+            <td>Details</td>
+            <td>Price</td>
+            <td>Photo</td>
+            <td>Category</td>
+            <td>Sub Category</td>
+            <td>Brand</td>
+            <td>Model</td>
+            <td colspan="3">Action</td>
+
+        </tr>
+        {% for i in productdata %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.product_name }}</td>
+            <td>{{ i.product_details }}</td>
+            <td>{{ i.product_price }}</td>
+            <td><img src="{{ i.product_photo.url }}" width="100" height="100"></td>
+            <td>{{ i.subcategory.category.category_name }}</td>
+            <td>{{ i.subcategory.subcat_name }}</td>
+            <td>{{ i.model.brand.brand_name }}</td>
+            <td>{{ i.model.model_name }}</td>
+            <td><a href="{% url 'Seller:DeleteProduct' i.id %}">Delete</a></td>
+            <td><a href="{% url 'Seller:Addgallery' i.id %}">Add Gallery</a></td>
+            <td><a href="{% url 'Seller:Addstock' i.id %}">Add Stock</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</center>
+</body>
+ <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $('#sel_category').change(function(){
+            var catId=$(this).val();
+            var ur = "{% url 'Seller:AjaxSubCat' %}"
+            $.ajax({
+                url: ur,
+                data:{'catid':catId},
+                success:function(data){
+                    $('#sel_subcategory').html(data);
+                }
+            });
+        });
+        $('#sel_brand').change(function(){
+            var Modelid=$(this).val();
+            var ur = "{% url 'Seller:AjaxModel' %}"
+            $.ajax({
+            url: ur,
+            data: { 'modelid': Modelid },
+            success: function (data) {
+                $('#sel_model').html(data);
+                }
+            });
+        });
+    });
+</script>
+</html>
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'Seller:Product' %}"
+        </script>
+        {% endif  %}
+
+
+{% endblock %}

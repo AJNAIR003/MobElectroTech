@@ -1,0 +1,261 @@
+{% extends 'Guest/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New User</title>
+
+    <!-- ===== DESIGN CSS (NO CODE CHANGES) ===== -->
+    <style>
+        body {
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            background: linear-gradient(120deg, #667eea, #764ba2);
+            min-height: 10vh;
+            margin: 0;
+            padding: 0;
+            animation: bgAnim 8s ease-in-out infinite alternate;
+            
+        }
+
+        @keyframes bgAnim {
+            0% { background-position: left; }
+            100% { background-position: right; }
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px ; 
+        }
+
+        table {
+            width: 520px;
+            padding: 20px;
+            border-radius: 18px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            border-collapse: separate;
+            border-spacing: 0 16px;
+            animation: slideFade 1s ease;
+        }
+
+        @keyframes slideFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        table tr:first-child td {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+            color: #fff;
+            font-size: 26px;
+            font-weight: 700;
+            padding: 20px;
+            border-radius: 14px;
+            letter-spacing: 1px;
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #2d3436;
+            width: 38%;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #dcdde1;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            background: #ffffff;
+            border-color: #6b46c1;
+            box-shadow: 0 0 0 4px rgba(107, 70, 193, 0.15);
+            transform: scale(1.02);
+        }
+
+        input[type="radio"] {
+            accent-color: #6b46c1;
+            margin-right: 6px;
+        }
+
+        label {
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        textarea {
+            resize: none;
+            height: 90px;
+        }
+
+        input[type="file"] {
+            font-size: 14px;
+        }
+
+        input[type="submit"] {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+            color: #fff;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 6px;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 25px rgba(107, 70, 193, 0.35);
+        }
+
+        input[type="submit"][value="Cancel"] {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            box-shadow: 0 10px 25px rgba(229, 62, 62, 0.35);
+        }
+
+        input[type="submit"]:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            table {
+                width: 92%;
+                padding: 25px;
+            }
+            table tr:first-child td {
+                font-size: 22px;
+            }
+        }
+    </style>
+    <!-- ===== END DESIGN CSS ===== -->
+
+</head>
+<body>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <table border="2">
+        <tr><td colspan="2" align="center">New User Registration</td></tr>
+
+        <tr>
+            <td>Name</td>
+            <td><input required type="text" name="txt_name" title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$"></td>
+        </tr>
+
+        <tr>
+            <td>Gender</td>
+            <td>
+                <input type="radio" id="male" name="gender" value="male">
+                <label for="male">Male</label><br>
+                <input type="radio" id="female" name="gender" value="female">
+                <label for="female">Female</label><br>
+                <input type="radio" id="other" name="gender" value="other">
+                <label for="other">Other</label>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Contact</td>
+            <td><input required type="number" name="txt_contact" pattern="[7-9]{1}[0-9]{9}" title="Phone number with 7-9 and remaing 9 digit with 0-9"></td>
+        </tr>
+
+        <tr>
+            <td>Email</td>
+            <td><input required type="text" name="txt_email"></td>
+        </tr>
+
+        <tr>
+            <td>Password</td>
+            <td><input type="password" name="txt_pass" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" required></td>
+        </tr>
+
+        <tr>
+            <td>Confirm Password</td>
+            <td><input type="password" name="txt_pass" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" required></td>
+        </tr>
+
+        <tr>
+            <td>District</td>
+            <td>
+                <select name="district" id="sel_district" required>
+                    <option value="">Select District</option>
+                    {% for i in districtdata %}
+                    <option value="{{i.id}}">{{ i.district_name }}</option>
+                    {% endfor %}
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Place</td>
+            <td>
+                <select name="place" id="sel_place" required>
+                    <option value="">---Select Place---</option>
+                </select>
+            </td>
+        </tr>
+
+        <tr>
+            <td>Address</td>
+            <td><textarea required name="txt_address"></textarea></td>
+        </tr>
+
+        <tr>
+            <td>Photo Upload</td>
+            <td><input required type="file" name="txt_file"></td>
+        </tr>
+
+        <tr>
+            <td colspan="2" align="center">
+                <input type="submit">
+                <input type="submit" value="Cancel">
+            </td>
+        </tr>
+    </table>
+</form>
+
+{% if msg %}
+<script>
+    alert("{{msg}}")
+    window.location="{% url 'Guest:Newuser' %}"
+</script>
+{% endif %}
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    $('#sel_district').change(function () {
+        var did = $(this).val();
+        var ur = "{% url 'Guest:AjaxPlace' %}"
+        $.ajax({
+            url: ur,
+            data: { did: did },
+            success: function (data) {
+                $('#sel_place').html(data);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+{% endblock content %}
+

@@ -1,0 +1,301 @@
+{% extends 'Admin/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <!-- ✅ CSS ADDED (NO HTML CHANGED) -->
+    <style>
+    form {
+        width: 100%;
+    }
+
+    /* Wrapper for horizontal scroll */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #ffffff;
+        margin-bottom: 40px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        border-radius: 10px;
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    table tr:first-child td {
+        background: linear-gradient(135deg, #1f4037, #99f2c8);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: bold;
+        padding: 14px;
+        text-transform: uppercase;
+    }
+
+    table tr:nth-child(2) td {
+        background: #f1f3f6;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #ddd;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    table tr:hover {
+        background: #f9fbfd;
+    }
+
+    img {
+        max-width: 80px;
+        height: auto;
+        border-radius: 8px;
+        border: 2px solid #ddd;
+        padding: 4px;
+        background: #fff;
+    }
+
+    a {
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-block;
+        margin: 3px 0;
+    }
+
+    a[href*="acceptseller"] {
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+        color: white;
+    }
+
+    a[href*="rejectseller"] {
+        background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        color: white;
+    }
+
+    a:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* ===============================
+       RESPONSIVE DESIGN
+    =============================== */
+
+    /* Tablets */
+    @media (max-width: 992px) {
+        td {
+            font-size: 13px;
+            padding: 8px;
+        }
+
+        table tr:first-child td {
+            font-size: 18px;
+        }
+
+        img {
+            max-width: 70px;
+        }
+    }
+
+    /* Mobile phones */
+    @media (max-width: 768px) {
+        table {
+            font-size: 12px;
+        }
+
+        td {
+            padding: 6px;
+        }
+
+        img {
+            max-width: 60px;
+        }
+
+        a {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+    }
+
+    /* Small mobile devices */
+    @media (max-width: 480px) {
+        table tr:first-child td {
+            font-size: 16px;
+            padding: 10px;
+        }
+
+        table tr:nth-child(2) td {
+            font-size: 12px;
+        }
+
+        a {
+            display: block;
+            width: 100%;
+        }
+    }
+</style>
+
+</head>
+
+<body>
+    <form method="POST">
+        <table border="2">
+            <tr><td colspan="12" align="center">Seller List</td></tr>
+            <tr>
+                <td>SI no</td>
+                <td>Name</td>
+                <td>Contact</td>
+                <td>Email</td>
+                <td>District</td>
+                <td>Place</td>
+                <td>date</td>
+                <td>Lisence Number</td>
+                <td>Ownername</td>
+                <td>Lisence Proof</td>
+                <td>Seller Adhar card</td>
+                <td colspan="2" align="center">Action</td>
+            </tr>
+            {% for i in sellerdata %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.seller_name }}</td>
+                <td>{{ i.seller_contact }}</td>
+                <td>{{ i.seller_email }}</td>
+                <td>{{ i.place.district.district_name }}</td>
+                <td>{{ i.place.place_name }}</td>
+                <td>{{ i.seller_date }}</td>
+                <td>{{ i.seller_lisencenum }}</td>
+                <td>{{ i.seller_ownername }}</td>
+                <td><img src="{{ i.seller_lisence.url }}" /></td>
+                <td><img src="{{ i.seller_adharcard.url }}" /></td>
+                <td>
+                    {% if i.seller_status == 0 %}
+                    <a href="{% url 'Admin:acceptseller' i.id %}">Accept</a>
+                </td>
+                <td>
+                    <a href="{% url 'Admin:rejectseller' i.id %}">Reject</a>
+                    {% elif i.seller_status == 1 %}
+                    Verified
+                    {% elif i.seller_status == 2 %}
+                    Rejected
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+         <table border="2">
+            <tr><td colspan="12" align="center">Accepted List</td></tr>
+            <tr>
+                <td>SI no</td>
+                <td>Name</td>
+                <td>Contact</td>
+                <td>Email</td>
+                <td>District</td>
+                <td>Place</td>
+                <td>date</td>
+                <td>Lisence Number</td>
+                <td>Ownername</td>
+                <td>Lisence Proof</td>
+                <td>Seller Adhar card</td>
+                <td colspan="2" align="center">Action</td>
+            </tr>
+            {% for i in acsellerdata %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.seller_name }}</td>
+                <td>{{ i.seller_contact }}</td>
+                <td>{{ i.seller_email }}</td>
+                <td>{{ i.place.district.district_name }}</td>
+                <td>{{ i.place.place_name }}</td>
+                <td>{{ i.seller_date }}</td>
+                <td>{{ i.seller_lisencenum }}</td>
+                <td>{{ i.seller_ownername }}</td>
+                <td><img src="{{ i.seller_lisence.url }}" width="100px"/></td>
+                <td><img src="{{ i.seller_adharcard.url }}" width="100px"/></td>
+                <td>
+                    {% if i.seller_status == 0 %}
+                    <a href="{% url 'Admin:acceptseller' i.id %}">Accept</a> 
+
+            </td>
+                <td><a href="{% url 'Admin:rejectseller' i.id %}">Reject</a>
+                {% elif i.seller_status == 1 %}
+                Verified
+                {% elif i.seller_status == 2 %}
+                Rejected
+                {% endif %}
+                </td>
+                
+            </tr>
+            {% endfor %}
+        </table>
+
+<br>
+<br>
+ <table border="2">
+            <tr><td colspan="12" align="center">Rejected List</td></tr>
+            <tr>
+                <td>SI no</td>
+                <td>Name</td>
+                <td>Contact</td>
+                <td>Email</td>
+                <td>District</td>
+                <td>Place</td>
+                <td>date</td>
+                <td>Lisence Number</td>
+                <td>Ownername</td>
+                <td>Lisence Proof</td>
+                <td>Seller Adhar card</td>
+                <td colspan="2" align="center">Action</td>
+            </tr>
+            {% for i in rjsellerdata %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ i.seller_name }}</td>
+                <td>{{ i.seller_contact }}</td>
+                <td>{{ i.seller_email }}</td>
+                <td>{{ i.place.district.district_name }}</td>
+                <td>{{ i.place.place_name }}</td>
+                <td>{{ i.seller_date }}</td>
+                <td>{{ i.seller_lisencenum }}</td>
+                <td>{{ i.seller_ownername }}</td>
+                <td><img src="{{ i.seller_lisence.url }}" width="100px"/></td>
+                <td><img src="{{ i.seller_adharcard.url }}" width="100px"/></td>
+                <td>
+                    {% if i.seller_status == 0 %}
+                    <a href="{% url 'Admin:acceptseller' i.id %}">Accept</a> 
+
+            </td>
+                <td><a href="{% url 'Admin:rejectseller' i.id %}">Reject</a>
+                {% elif i.seller_status == 1 %}
+                Verified
+                {% elif i.seller_status == 2 %}
+                Rejected
+                {% endif %}
+                </td>
+                
+            </tr>
+            {% endfor %}
+        </table>
+    </form>
+</body>
+
+{% if msg %}
+<script>
+    alert("{{msg}}")
+    window.location="{% url 'Admin:sellerlist' %}"
+</script>
+{% endif %}
+</html>
+
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends 'User/Head.html' %}
+{% block content %} 
+{% load mathfilters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Booking</title>
+
+<style>
+/* =====================================
+   MY BOOKING PAGE – SAFE SCOPED CSS
+   ===================================== */
+
+/* Form wrapper */
+form {
+    width: 100%;
+    padding: 25px 0;
+}
+
+/* Main table */
+form table {
+    width: 95%;
+    max-width: 1100px;
+    margin: auto;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+/* Header cells */
+form table th {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Data cells */
+form table td {
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Booking date & amount row */
+form table tr:first-child th,
+form table tr:first-child td {
+    background: #f1f5f9;
+    color: #111827;
+    font-weight: bold;
+    border-bottom: 2px solid #cbd5f5;
+}
+
+/* Product image */
+form table img {
+    width: 90px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    padding: 4px;
+    background: #ffffff;
+}
+
+/* Status text */
+form table td:last-child {
+    font-weight: bold;
+}
+
+/* Status colors */
+form table td:contains("Pending") {
+    color: #f97316;
+}
+
+form table td:contains("Packaged") {
+    color: #3b82f6;
+}
+
+form table td:contains("Shipped") {
+    color: #6366f1;
+}
+
+form table td:contains("Out for Delivery") {
+    color: #facc15;
+}
+
+form table td:contains("Delivered") {
+    color: #16a34a;
+}
+
+/* Book Service button */
+form table a {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #ffffff;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+/* Hover effect */
+form table a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+    transition: 0.2s ease;
+}
+
+/* Row hover */
+form table tr:hover {
+    background: #f9fafb;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+@media (max-width: 768px) {
+    form table {
+        width: 98%;
+    }
+
+    form table img {
+        width: 70px;
+    }
+}
+
+/* Mobile view */
+@media (max-width: 480px) {
+    form table tr {
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    form table th,
+    form table td {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 10px;
+    }
+
+    form table th {
+        background: #0f172a;
+        color: #ffffff;
+    }
+
+    form table a {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+
+
+
+</head>
+
+<body>
+    <form method="post">
+        {% csrf_token %}
+        <table border="2">
+
+            {% for i in bookingdata %}
+
+            <tr>
+                <th>Date</th>
+                <td>{{ i.booking_date }}</td>
+                <th>Amount</th>
+                <td>{{ i.booking_amount }}</td>
+            </tr>
+            <tr>
+                <th>SI No</th>
+                <th>Product Name</th>
+                <th>Photo</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Status</th>
+            </tr>
+            {% for j in i.tbl_cart_set.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ j.product.product_name }}</td>
+                <td><img src="{{ j.product.product_photo.url }}" width="100" height="100"></td>
+                <td>{{ j.product.product_price }}</td>
+                <td>{{ j.cart_quantity }}</td>
+                <td>
+                    {{ j.product.product_price|mul:j.cart_quantity }}
+                </td>
+                <td>
+                    {% if j.cart_status == 2 %}
+                        Pending
+                    {% elif j.cart_status == 3 %}
+                        Packaged
+                    {% elif j.cart_status == 4 %}
+                        Shipped
+                    {% elif j.cart_status == 5 %}
+                        Out for Delivery
+                    {% elif j.cart_status == 6 %}
+                        Delivered
+                        <br>
+                        <a href="{% url 'User:Bookservice' j.product.id %}">Book Service</a>
+                    
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+
+
+        </table>
+</body>
+
+</html>
+
+{% endblock %}

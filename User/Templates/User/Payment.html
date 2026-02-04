@@ -1,0 +1,159 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment</title>
+
+    <style>
+/* ===== Payment Page Styling ===== */
+
+/* center content nicely */
+body center {
+    margin-top: 40px;
+}
+
+/* page title */
+body h1 {
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+/* home button */
+body button a {
+    text-decoration: none;
+    color: #fff;
+}
+
+body > center > button {
+    background: #3498db;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    margin-bottom: 25px;
+    cursor: pointer;
+}
+
+body > center > button:hover {
+    background: #2980b9;
+}
+
+/* form card look */
+body form {
+    background: #ffffff;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    width: 420px;
+}
+
+/* table layout */
+body form table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* remove old borders visually */
+body form table,
+body form table tr,
+body form table td {
+    border: none;
+}
+
+/* labels */
+body form table td:first-child {
+    font-weight: 600;
+    color: #555;
+    padding: 10px 8px;
+    width: 45%;
+}
+
+/* inputs */
+body form input[type="text"],
+body form input[type="date"] {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    outline: none;
+    transition: 0.3s;
+}
+
+body form input:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 6px rgba(52,152,219,0.4);
+}
+
+/* total amount text */
+body form table tr td:last-child {
+    color: #27ae60;
+    font-weight: 600;
+}
+
+/* Pay Now button */
+body form button[type="submit"] {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #fff;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+body form button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(46,204,113,0.4);
+}
+
+
+
+    </style>
+</head>
+<body>
+    <center>
+    <h1>Payment Page</h1>
+    <button><a href="{% url 'User:Homepage' %}">Home</a></button>
+    <form method="POST">
+        {% csrf_token %}
+        <table border="2"><tr>
+            <td>Card Holder Name</td>
+            <td><input required type="text" name="txt_cardholdername" title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$"></td>
+        </tr>
+        <tr>
+            <td>Card Number</td>
+            <td><input required type="text" name="txt_cardnumber"></td>
+        </tr>
+        <tr>
+            <td>CVV</td>
+            <td><input required type="text" name="txt_cvv"></td>
+        </tr>
+        <tr>
+            <td>Expiry Date</td>
+            <td><input required type="date" name="txt_expirydate"></td>
+        </tr>
+        <tr>
+            <td>Total Amount</td>
+            <td>{{ bookingdata.booking_amount }}</td>
+        </tr>
+            <td colspan="2" align="center"><button type="submit">Pay Now</button></td>
+        </tr>
+    </table>
+    </form>
+    </center>
+</body>
+</html>
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'User:Homepage' %}"
+        </script>
+        {% endif  %}
+
+{% endblock %}

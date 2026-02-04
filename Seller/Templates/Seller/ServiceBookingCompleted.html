@@ -1,0 +1,123 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Booking Extra Amount</title>
+<style>
+/* =============================
+   SERVICE BOOKING EXTRA AMOUNT CSS
+   ============================= */
+
+/* Center the form */
+body form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+/* Page heading */
+h2 {
+    color: #16a34a;
+    font-family: Arial, sans-serif;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Table styling */
+table {
+    width: 100%;
+    max-width: 400px;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Table cells */
+table td {
+    padding: 12px;
+    font-size: 14px;
+    text-align: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Input fields styling */
+table input[type="number"] {
+    width: 90%;
+    padding: 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* Submit button styling */
+table input[type="submit"] {
+    background-color: #16a34a;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+/* Button hover effect */
+table input[type="submit"]:hover {
+    background-color: #15803d;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Responsive for small screens */
+@media (max-width: 500px) {
+    table {
+        width: 100%;
+    }
+    
+    table td {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    table input[type="number"] {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    table input[type="submit"] {
+        width: 100%;
+        font-size: 13px;
+        padding: 6px 0;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <form method="post">
+        {% csrf_token %}
+
+        <h2>Service Booking Extra Amount</h2>
+        <table border="2">
+        <tr><td>Amount:</td><td><input type="number" name="txt_amount" required></td></tr>
+        <tr><td colspan="2"><input type="submit" value="Submit"></td></tr>
+        </table>
+    </form>
+</body>
+</html>
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'Seller:servicebooking' %}"
+        </script>
+        {% endif  %}
+
+{% endblock %}

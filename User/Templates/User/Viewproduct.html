@@ -1,0 +1,269 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Product</title>
+
+<style>
+/* =====================================
+   VIEW PRODUCT PAGE – SAFE SCOPED CSS
+   ===================================== */
+
+/* Center form content */
+form {
+    width: 100%;
+    padding: 30px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* =========================
+   FILTER TABLE (TOP TABLE)
+   ========================= */
+form > table:first-of-type {
+    width: 95%;
+    max-width: 900px;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    margin-bottom: 40px;
+    overflow: hidden;
+}
+
+/* Filter table cells */
+form > table:first-of-type td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+/* Labels */
+form > table:first-of-type td:nth-child(odd) {
+    background: #f1f5f9;
+    font-weight: 600;
+    width: 20%;
+}
+
+/* Dropdowns */
+form select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    outline: none;
+}
+
+/* Submit button */
+form input[type="submit"] {
+    padding: 10px 30px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Hover effect */
+form input[type="submit"]:hover {
+    opacity: 0.9;
+    transform: scale(1.05);
+    transition: 0.2s ease;
+}
+
+/* =========================
+   PRODUCT LIST TABLE
+   ========================= */
+form > table:last-of-type {
+    width: 95%;
+    max-width: 1100px;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+
+/* Table header */
+form > table:last-of-type tr:first-child th {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 12px;
+    font-size: 14px;
+}
+
+/* Table cells */
+form > table:last-of-type td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Zebra rows */
+form > table:last-of-type tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+/* Product image */
+form img {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 3px;
+    background: #fff;
+}
+
+/* ViewMore link */
+form a {
+    text-decoration: none;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: #10b981;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+form a:hover {
+    background: #059669;
+    transform: scale(1.05);
+    transition: 0.2s ease;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+@media (max-width: 768px) {
+    form > table {
+        width: 98%;
+    }
+}
+
+/* Mobile view */
+@media (max-width: 480px) {
+    form > table tr {
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    form > table td,
+    form > table th {
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+
+    form input[type="submit"] {
+        width: 100%;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <form method="POST">
+        {% csrf_token %}
+       <table border="2">
+        <tr>
+            <td>Category</td>
+            <td>
+                    <select name="sel_category" id="sel_category">
+                        <option value="">Select Category</option>
+                        {% for i in categorydata %}
+                        <option value="{{i.id}}">{{ i.category_name }}</option>
+                        {% endfor %}
+            </td>
+            <td>Subcategory</td>
+            <td><select name="sel_subcategory" id="sel_subcategory">
+                    <option value="">Select Subcategory</option>
+        </tr>
+        <tr>
+            <td>Brand</td>
+            <td><select name="sel_brand" id="sel_brand">
+                <option value="">Select Brand</option>
+                {% for i in branddata %}
+                <option value="{{i.id}}">{{ i.brand_name }}</option>
+                {% endfor %}
+            </td>
+            <td>Model</td>
+            <td><select name="sel_model" id="sel_model">
+                <option value="">Select Model</option>
+            </td>
+        </tr>
+        <tr>
+                <td colspan="4" align="center"><input type="submit" value="Submit"></td>
+        </tr>
+       </table>
+
+
+       <table border="2">
+        <tr>
+            <th>SIno</th>
+            <th>Name</th>
+            <th>Details</th>
+            <th>Price</th>
+            <th>Photo</th>
+            <th>Action</th>
+        </tr>
+        {% for i in productdata %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ i.product_name }}</td>
+            <td>{{ i.product_details }}</td>
+            <td>{{ i.product_price }}</td>
+            <td><img src="{{ i.product_photo.url }}" width="100" height="100"></td>
+            <td><a href="{% url 'User:viewmore' pid=i.id %}">ViewMore  
+
+            </a></td>
+        </tr>
+        {% endfor %}
+
+       </table>
+    </form>
+    
+</body>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+     $(document).ready(function(){
+        $('#sel_category').change(function(){
+            var catId=$(this).val();
+            var ur = "{% url 'Seller:AjaxSubCat' %}"
+            $.ajax({
+                url: ur,
+                data:{'catid':catId},
+                success:function(data){
+                    $('#sel_subcategory').html(data);
+                }
+            });
+        });
+        $('#sel_brand').change(function(){
+            var Modelid=$(this).val();
+            var ur = "{% url 'Seller:AjaxModel' %}"
+            $.ajax({
+            url: ur,
+            data: { 'modelid': Modelid },
+            success: function (data) {
+                $('#sel_model').html(data);
+                }
+            });
+        });
+    });
+</script>
+</html>
+
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'User:viewproduct' %}"
+        </script>
+        {% endif  %}
+
+{% endblock %}

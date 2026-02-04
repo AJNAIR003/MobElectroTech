@@ -1,0 +1,166 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Service</title>
+<style>
+/* =============================
+   SELLER MY SERVICES PAGE CSS
+   ============================= */
+
+/* Center the form content */
+body form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+}
+
+/* Table styling */
+table {
+    width: 100%;
+    max-width: 900px;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Table headers */
+table th {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #fff;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Table cells */
+table td {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Action links styling */
+table a {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 3px 0;
+    transition: 0.3s ease;
+}
+
+/* Individual colors for different actions */
+table a[href*="Accept"] {
+    background: #22c55e; /* Green */
+}
+table a[href*="Reject"] {
+    background: #ef4444; /* Red */
+}
+table a[href*="Start"] {
+    background: #f59e0b; /* Orange */
+}
+table a[href*="Completed"] {
+    background: #3b82f6; /* Blue */
+}
+
+/* Hover effect for action links */
+table a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Hover effect on table rows */
+table tr:hover td {
+    background: #f9fafb;
+    transition: 0.2s ease;
+}
+
+/* Responsive tables */
+@media (max-width: 900px) {
+    table {
+        display: block;
+        overflow-x: auto;
+        width: 100%;
+    }
+}
+
+/* Small screens: reduce font size */
+@media (max-width: 500px) {
+    table th, table td {
+        font-size: 12px;
+        padding: 6px;
+    }
+
+    table a {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
+}
+
+/* Page heading */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #16a34a;
+    font-family: Arial, sans-serif;
+}
+</style>
+
+
+
+
+</head>
+<body>
+    <form method="POST">
+<h1>My Services</h1>
+<table border="2">
+    <tr>
+        <th>Product Name</th>
+        <th>Service</th>
+        <th>User name</th>
+        <th>Action</th>
+    </tr>
+    {% for i in servicebookingdata %}
+    <tr>
+        <td>{{i.product.product_name}}</td>
+        <td>{{i.sellerservice.service.service_name}}</td>
+        <td>{{i.userid.user_name}}</td>
+        <td><a href="{% url 'Seller:ServiceBookingAccept' i.id %}">Accept</a>
+        <br>
+        <a href="{% url 'Seller:ServiceBookingReject' i.id %}">Reject</a> 
+        <br>
+        <a href="{% url 'Seller:ServiceBookingStart' i.id %}">Start</a> 
+        <br>
+        <a href="{% url 'Seller:ServiceBookingCompleted' i.id %}">Completed</a>
+        </td>
+
+
+
+    </tr>
+    {% endfor %}
+</table>
+
+    </form>
+</body>
+</html>
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'Seller:servicebooking' %}"
+        </script>
+        {% endif  %}
+
+{% endblock %}

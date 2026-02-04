@@ -1,0 +1,225 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViewMore</title>
+
+<style>
+/* =====================================
+   VIEW MORE PAGE – SAFE SCOPED CSS
+   ===================================== */
+
+/* Center the form content */
+form {
+    width: 100%;
+    padding: 30px 0;
+}
+
+/* Page heading */
+form h1 {
+    margin-bottom: 20px;
+    color: #1e293b;
+    font-size: 26px;
+}
+
+/* =========================
+   PRODUCT DETAILS TABLE
+   ========================= */
+form table:first-of-type {
+    width: 90%;
+    max-width: 750px;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+    overflow: hidden;
+    margin-bottom: 40px;
+}
+
+/* Table headers */
+form table:first-of-type th {
+    background: #f1f5f9;
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    width: 35%;
+}
+
+/* Table data */
+form table:first-of-type td {
+    padding: 12px;
+    font-size: 14px;
+    border-left: 1px solid #e5e7eb;
+}
+
+/* Product image */
+form table:first-of-type img {
+    width: 120px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    padding: 4px;
+    background: #fff;
+}
+
+/* Add to cart button */
+form table:first-of-type a {
+    text-decoration: none;
+    padding: 10px 28px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 14px;
+    display: inline-block;
+}
+
+/* Hover effect */
+form table:first-of-type a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: 0.2s ease;
+}
+
+/* =========================
+   GALLERY TABLE
+   ========================= */
+form table:last-of-type {
+    width: 90%;
+    max-width: 900px;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+    padding: 20px;
+}
+
+/* Gallery heading */
+form table:last-of-type th {
+    padding: 15px;
+    font-size: 16px;
+    background: #1e293b;
+    color: #ffffff;
+}
+
+/* Gallery images */
+form table:last-of-type td {
+    padding: 12px;
+    text-align: center;
+}
+
+/* Gallery image styling */
+form table:last-of-type img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    transition: 0.3s ease;
+}
+
+/* Hover zoom */
+form table:last-of-type img:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+   ========================= */
+@media (max-width: 768px) {
+    form table {
+        width: 95%;
+    }
+}
+
+/* Mobile view */
+@media (max-width: 480px) {
+    form table tr {
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    form table th,
+    form table td {
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+
+    form table:first-of-type a {
+        width: 100%;
+        text-align: center;
+    }
+
+    form table:last-of-type img {
+        width: 80px;
+        height: 80px;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <form method="POST">
+        {% csrf_token %}
+        <center><h1>Product Details</h1>
+       <table border="2">
+        <tr>
+            <th>Photo</th>
+            <td><img src="{{ productdata.product_photo.url }}" width="100" height="100"></td>
+        </tr>
+        <tr>    
+            <th>Name</th>
+            <td>{{ productdata.product_name }}</td>
+        </tr>
+        <tr>
+            <th>Details</th>
+            <td>{{ productdata.product_details }}</td>
+        </tr>
+        <tr>
+            <th>Price</th>
+            <td>{{ productdata.product_price }}</td>
+        </tr>
+        <tr>
+            <th>Category</th>
+            <td>{{ productdata.subcategory.category.category_name }}</td>
+        </tr>
+        <tr>
+            <th>Subcategory</th> 
+            <td>{{ productdata.subcategory.subcat_name }}</td>  
+        </tr>
+        <tr> 
+            <th>Brand</th>
+            <td>{{ productdata.model.brand.brand_name }}</td>
+        </tr>
+        <tr>
+            <th>Model</th>
+            <td>{{ productdata.model.model_name }}</td>
+        </tr>
+        <tr>
+             <td colspan="2" align="center"><a href="{% url 'User:addtocart' productdata.id %}">Add To Cart</a></td>
+        </tr>
+       </table>
+<br>
+       <table border="2">
+        <h1>Gallery Images:</h1>
+        <tr>
+            <th>Gallery Images:</th>
+            {% for i in gallerydata %}
+            <td><img src="{{ i.gallery_photo.url }}" width="100" height="100"></td>
+            {% endfor %}    
+        </tr>
+        </table>
+       </center>
+
+    </form>
+</body>
+</html>
+
+{% endblock %}

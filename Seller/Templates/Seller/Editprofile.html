@@ -1,0 +1,145 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+<style>
+/* =========================
+   EDIT PROFILE PAGE STYLES
+   ========================= */
+
+/* Center the form */
+form {
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+/* Table styling */
+form table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* Table cells */
+form table td {
+    padding: 12px;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+/* Inputs & date picker */
+form input[type="text"],
+form input[type="email"],
+form input[type="number"],
+form input[type="date"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+/* Submit button */
+form input[type="submit"] {
+    padding: 10px 25px;
+    border: none;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+form input[type="submit"]:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Table row hover for better UX */
+form table tr:hover td {
+    background: #f9fafb;
+    transition: 0.2s ease;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    form table, form table tr, form table td {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 8px 0;
+    }
+
+    form table tr td input {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    form input[type="submit"] {
+        width: 100%;
+        padding: 12px;
+    }
+}
+</style>
+
+
+</head>
+<body>
+    <form action="" method="post">
+        {% csrf_token %}
+        <table border="1">
+            <tr>
+                <td>Name</td>
+                <td><input required type="text" name="txt_name"  value="{{Data.seller_name}} "id=""  title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$"></td>
+            </tr>
+            <tr>
+                <td>Email</td>
+                <td><input required type="email" name="txt_email" value="{{Data.seller_email}}"></td>
+            </tr>
+            <tr>
+                <td>Contact</td>
+                <td><input type="number" name="txt_contact" value="{{Data.seller_contact}}" id="" pattern="[7-9]{1}[0-9]{9}" 
+                title="Phone number with 7-9 and remaing 9 digit with 0-9"></td>
+            </tr>
+            <tr>
+                <td>Establishdate</td>
+                <td><input required type="date" name="txt_date" value="{{Data.seller_date}}" id=""></td>
+            </tr>
+            <tr>
+                <td>License No</td>
+                <td><input required type="number" name="txt_lno" value="{{Data.seller_lisencenum}}" id=""></td>
+            </tr>
+           
+            <tr>
+                <td>Owner Name</td>
+                <td><input required type="text" name="txt_on" value="{{Data.seller_ownername}}" id=""  title="Name Allows Only Alphabets,Spaces and First Letter Must Be Capital Letter" pattern="^[A-Z]+[a-zA-Z ]*$"></td>
+            </tr>
+            
+            <tr>
+                <td colspan="2" align="center">
+               <input type="submit" value="Update">
+            </td>
+            </tr>
+        </table>
+    </form>
+</body>
+</html>
+{% if msg %}
+<script>alert("{{msg}}")
+window.location="{% url 'Seller:Profile' %}"
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery</title>
+    <style>
+/* =========================
+   SELLER GALLERY PAGE STYLES
+   ========================= */
+
+/* Center all content */
+body form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Headings */
+h1 {
+    font-size: 24px;
+    color: #111827;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Tables styling */
+table {
+    width: 100%;
+    max-width: 800px;
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+/* Table headers */
+table th {
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Table cells */
+table td {
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Input fields and file input */
+input[type="file"] {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+/* Submit button */
+input[type="submit"] {
+    padding: 10px 25px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+input[type="submit"]:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Images in table */
+table img {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 3px;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
+
+/* Action links */
+table a {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 15px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #22d3ee, #3b82f6);
+    color: #fff;
+    font-size: 12px;
+    transition: 0.3s ease;
+}
+
+table a:hover {
+    transform: scale(1.05);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+/* Hover effect for table rows */
+table tr:hover td {
+    background: #f9fafb;
+    transition: 0.2s ease;
+}
+
+/* Responsive tables */
+@media (max-width: 900px) {
+    table {
+        display: block;
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    table img {
+        width: 80px;
+        height: 80px;
+    }
+
+    input[type="submit"] {
+        width: 100%;
+    }
+}
+</style>
+
+</head>
+<body>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <table border="2">
+            <tr>
+                <td>Photo</td>
+                <td><input required type="file" id="photo" name="file_photo"></td>
+            </tr>
+            <tr>
+                <td colspan="2" align="center"><input type="submit" value="Submit"></td>
+            </tr>
+        </table>
+
+        <table table border="2">
+            <tr>
+                <th>Photo</th>
+                <th>Action</th>
+            </tr>
+            {% for i in gallerydata %}
+            <tr>
+                <td><img src="{{i.gallery_photo.url}}" width="100" height="100"></td>
+                <td><a href="{% url 'Seller:Deletegallery' i.id %}">Delete</a></td>
+            </tr>
+            {% endfor %}
+        </table>
+</body>
+ {% if msg %}
+        <script>
+         alert("{{msg}}")
+         window.location="{% url 'Seller:Addgallery' gid %}"
+        </script>
+ {% endif  %}
+</html>
+{% endblock %}
