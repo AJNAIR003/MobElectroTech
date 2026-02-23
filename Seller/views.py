@@ -225,6 +225,39 @@ def ServiceBookingCompleted(request,sid):
     else:
         return render(request,"Seller/ServiceBookingCompleted.html",{'data':servicebookingdata})
 
+def sellerrating(request):
+    if "sid" not in request.session:
+        return redirect("Guest:Login")
+
+    seller = tbl_seller.objects.get(id=request.session["sid"])
+
+    parray = [1,2,3,4,5]
+
+    # Get all seller products
+    products = tbl_product.objects.filter(seller=seller)
+
+    # Get ratings for those products
+    stardata = tbl_rating.objects.filter(product__in=products).order_by('-rating_datetime')
+
+    counts = stardata.count()
+
+    if counts > 0:
+        res = 0
+        for i in stardata:
+            res = res + i.rating_value
+
+        avg = res // counts
+
+        return render(request, "Seller/SellerRating.html", {
+            'data': stardata,
+            'ar': parray,
+            'avg': avg,
+            'count': counts
+        })
+
+    else:
+        return render(request, "Seller/SellerRating.html")
+
 def logout(request):
     del request.session["sid"]
     return redirect("Guest:Login")

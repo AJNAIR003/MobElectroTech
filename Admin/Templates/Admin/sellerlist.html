@@ -181,8 +181,7 @@
                 <td>
                     {% if i.seller_status == 0 %}
                     <a href="{% url 'Admin:acceptseller' i.id %}">Accept</a>
-                </td>
-                <td>
+   
                     <a href="{% url 'Admin:rejectseller' i.id %}">Reject</a>
                     {% elif i.seller_status == 1 %}
                     Verified
@@ -234,6 +233,7 @@
                 {% elif i.seller_status == 2 %}
                 Rejected
                 {% endif %}
+                 <a href="{% url 'Admin:rejectseller' i.id %}">Reject</a>
                 </td>
                 
             </tr>
@@ -282,6 +282,7 @@
                 {% elif i.seller_status == 2 %}
                 Rejected
                 {% endif %}
+                <a href="{% url 'Admin:acceptseller' i.id %}">Accept</a>
                 </td>
                 
             </tr>

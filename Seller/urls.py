@@ -29,6 +29,7 @@ urlpatterns = [
     path('ServiceBookingReject/<int:sid>/',views.ServiceBookingReject,name="ServiceBookingReject"),
     path('ServiceBookingStart/<int:sid>/',views.ServiceBookingStart,name="ServiceBookingStart"),
     path('ServiceBookingCompleted/<int:sid>/',views.ServiceBookingCompleted,name="ServiceBookingCompleted"),
+    path('sellerrating/', views.sellerrating, name="sellerrating"),
 
     path('logout/',views.logout,name="logout")
 

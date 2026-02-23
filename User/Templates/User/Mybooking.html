@@ -207,7 +207,8 @@ form table tr:hover {
                         Delivered
                         <br>
                         <a href="{% url 'User:Bookservice' j.product.id %}">Book Service</a>
-                    
+                        <a href="{% url 'User:sellerComplaint' j.product.seller.id %}">Complaint</a>
+                        <a href="{% url 'User:rating' j.product.id %}">Rate</a>
                     {% endif %}
                 </td>
             </tr>

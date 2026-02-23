@@ -158,20 +158,21 @@
                 <tr>
                     <td>Sno</td>
                     <td>User Name</td>
+                    <td>Seller Name</td>
                     <td>Title</td>
                     <td>Content</td>
                     <td>Date</td>
-                    <td>Reply</td>
+                    
                     <td>Action</td>
                 </tr>
                 {% for i in complaintdata %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td>{{ i.userid.user_name }}</td>
+                    <td>{{ i.sellerid.seller_name }}</td>
                     <td>{{ i.complaint_title }}</td>
                     <td>{{ i.complaint_content }}</td>
                     <td>{{ i.Complaint_date }}</td>
-                    <td>{{ i.complaint_reply }}</td>
                     <td><a href="{% url 'Admin:replycomp' i.id %}">Reply</a></td>
                 </tr>
                 {% endfor %}
@@ -187,6 +188,7 @@
                 <tr>
                     <td>Sno</td>
                     <td>User Name</td>
+                    <td>Seller Name</td>
                     <td>Email</td>
                     <td>Title</td>
                     <td>Content</td>
@@ -198,6 +200,7 @@
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td>{{ i.userid.user_name }}</td>
+                    <td>{{ i.sellerid.seller_name }}</td>
                     <td>{{ i.userid.user_email }}</td>
                     <td>{{ i.complaint_title }}</td>
                     <td>{{ i.complaint_content }}</td>

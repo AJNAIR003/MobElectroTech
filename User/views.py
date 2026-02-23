@@ -8,6 +8,8 @@ from django.utils import timezone
 from datetime import date
 from django.conf import settings
 from django.core.mail import send_mail
+from django.http import JsonResponse
+
 # Create your views here.
 def Profile(request):
     if "uid" not in request.session:
@@ -73,6 +75,20 @@ def Complaint(request):
             content=request.POST.get("txt_content")
             tbl_complaint.objects.create(complaint_title=title,complaint_content=content,userid=userdata)
             return render(request,"User/Complaint.html",{'msg':'Reg success'})
+        else:
+            return render(request,"User/Complaint.html",{'data':userdata,'complaintdata':complaintdata})
+def sellerComplaint(request,sid):
+    if "uid" not in request.session:
+        return redirect("Guest:Login")
+    else:
+        userdata=tbl_user.objects.get(id=request.session['uid'])
+        complaintdata=tbl_complaint.objects.filter(userid=request.session['uid'],sellerid=sid)
+        sellerdata=tbl_seller.objects.get(id=sid)
+        if request.method=="POST":
+            title=request.POST.get("txt_title")
+            content=request.POST.get("txt_content")
+            tbl_complaint.objects.create(complaint_title=title,complaint_content=content,userid=userdata,sellerid=sellerdata)
+            return render(request,"User/Complaint.html",{'msg':'cOMPLAINT REGISTERED'})
         else:
             return render(request,"User/Complaint.html",{'data':userdata,'complaintdata':complaintdata})
 def delcomplaint(request,dcid):
@@ -242,6 +258,61 @@ def Myservice(request):
     else:
         servicebooking=tbl_servicebooking.objects.filter(userid=request.session["uid"])
         return render(request,"User/Myservice.html",{'servicebooking':servicebooking})
+
+def rating(request,mid):
+    parray=[1,2,3,4,5]
+    mid=mid
+    # wdata=tbl_booking.objects.get(id=mid)
+    
+    counts=0
+    counts=stardata=tbl_rating.objects.filter(product=mid).count()
+    if counts>0:
+        res=0
+        stardata=tbl_rating.objects.filter(product=mid).order_by('-rating_datetime')
+        for i in stardata:
+            res=res+i.rating_value
+        avg=res//counts
+        # print(avg)
+        return render(request,"User/Rating.html",{'mid':mid,'data':stardata,'ar':parray,'avg':avg,'count':counts})
+    else:
+         return render(request,"User/Rating.html",{'mid':mid})
+    
+def ajaxstar(request):
+    parray=[1,2,3,4,5]
+    rating_data=request.GET.get('rating_data')
+    
+    user_review=request.GET.get('user_review')
+    pid=request.GET.get('pid')
+    # wdata=tbl_booking.objects.get(id=pid)
+    tbl_rating.objects.create(user=tbl_user.objects.get(id=request.session['uid']),rating_content=user_review,rating_value=rating_data,product=tbl_product.objects.get(id=pid))
+    stardata=tbl_rating.objects.filter(product=pid).order_by('-rating_datetime')
+    return render(request,"User/AjaxRating.html",{'data':stardata,'ar':parray})
+
+def starrating(request):
+    r_len = 0
+    five = four = three = two = one = 0
+    # cdata = tbl_booking.objects.get(id=request.GET.get("pdt"))
+    rate = tbl_rating.objects.filter(product=request.GET.get("pdt"))
+    ratecount = tbl_rating.objects.filter(product=request.GET.get("pdt")).count()
+    for i in rate:
+        if int(i.rating_value) == 5:
+            five = five + 1
+        elif int(i.rating_value) == 4:
+            four = four + 1
+        elif int(i.rating_value) == 3:
+            three = three + 1
+        elif int(i.rating_value) == 2:
+            two = two + 1
+        elif int(i.rating_value) == 1:
+            one = one + 1
+        else:
+            five = four = three = two = one = 0
+        # print(i.rating_value)
+        # r_len = r_len + int(i.rating_value)
+    # rlen = r_len // 5
+    # print(rlen)
+    result = {"five":five,"four":four,"three":three,"two":two,"one":one,"total_review":ratecount}
+    return JsonResponse(result)
 
 def logout(request):
     del request.session["uid"]

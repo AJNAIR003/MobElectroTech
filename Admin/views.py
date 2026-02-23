@@ -6,6 +6,8 @@ from django.utils import timezone
 from datetime import date
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db.models import Count
+import json
 
 # Create your views here.
 def District(request):
@@ -369,7 +371,30 @@ def Homepage(request):
         return redirect("Guest:Login")
     else:
         admindata=tbl_admin.objects.get(id=request.session['aid'])
-        return render(request,"Admin/Homepage.html",{'admindata':admindata})
+        total_categories = tbl_category.objects.count()
+        total_services = tbl_service.objects.count()
+        total_brands = tbl_brand.objects.count()
+        total_models = tbl_model.objects.count()
+
+        # Category wise service count
+        category_data = tbl_category.objects.annotate(
+            service_count=Count('tbl_service')
+        )
+
+        labels = [c.category_name for c in category_data]
+        data = [c.service_count for c in category_data]
+
+        context = {
+            'admindata': admindata,
+            'total_categories': total_categories,
+            'total_services': total_services,
+            'total_brands': total_brands,
+            'total_models': total_models,
+            'chart_labels': json.dumps(labels),
+            'chart_data': json.dumps(data),
+        }
+
+        return render(request, "Admin/Homepage.html", context)
 
 def Viewcomplaint(request):
     if "aid" not in request.session:
@@ -454,6 +479,42 @@ def service(request):
 def delservice(request,sid):
     tbl_service.objects.get(id=sid).delete()
     return redirect("Admin:service")
+
+def CategoryServiceReport(request):
+    categories = tbl_category.objects.annotate(
+        total_services=Count('tbl_service')
+    )
+
+    # Prepare data for chart
+    labels = [cat.category_name for cat in categories]
+    data = [cat.total_services for cat in categories]
+
+    context = {
+        'categories': categories,
+        'labels': json.dumps(labels),
+        'data': json.dumps(data),
+    }
+
+    return render(request, 'Admin/CategoryServiceReport.html', context)
+
+def BrandModelReport(request):
+    if "aid" not in request.session:
+        return redirect("Guest:Login")
+
+    brand_data = tbl_brand.objects.annotate(
+        model_count=Count('tbl_model')
+    )
+
+    labels = [b.brand_name for b in brand_data]
+    data = [b.model_count for b in brand_data]
+
+    context = {
+        'brand_data': brand_data,
+        'chart_labels': json.dumps(labels),
+        'chart_data': json.dumps(data),
+    }
+
+    return render(request, "Admin/BrandModelReport.html", context)
     
 
 def logout(request):

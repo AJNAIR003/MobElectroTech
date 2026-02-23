@@ -1,6 +1,7 @@
 from django.urls import path
 from User import views
 app_name="User"
+
 urlpatterns = [
     path('Profile/',views.Profile,name="Profile"),
     path('EditProfile/',views.EditProfile,name="EditProfile"),
@@ -20,6 +21,11 @@ urlpatterns = [
     path('Mybooking/', views.Mybooking, name='Mybooking'),
     path('Bookservice/<int:pbid>/', views.Bookservice, name='Bookservice'),
     path('Myservice/', views.Myservice, name='Myservice'),
+    path('sellerComplaint/<int:sid>/', views.sellerComplaint, name='sellerComplaint'),
+
+    path('rating/<int:mid>',views.rating,name="rating"), 
+    path('ajaxstar/',views.ajaxstar,name="ajaxstar"),
+    path('starrating/',views.starrating,name="starrating"),
     path('logout/',views.logout,name='logout'),
 
 ]

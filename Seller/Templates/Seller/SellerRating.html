@@ -1,0 +1,44 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3>Customer Ratings</h3>
+
+    {% if count %}
+        <h5>
+            Average Rating: ⭐ {{ avg }} / 5 <br>
+            Total Reviews: {{ count }}
+        </h5>
+
+        <hr>
+
+        {% for i in data %}
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <strong>User:</strong> {{ i.user.user_name }} <br>
+                <strong>Product:</strong> {{ i.product.product_name }} <br>
+
+                <strong>Rating:</strong>
+                {% for j in ar %}
+                    {% if j <= i.rating_value %}
+                        ⭐
+                    {% endif %}
+                {% endfor %}
+                <br>
+
+                <strong>Review:</strong> {{ i.rating_content }} <br>
+                <small>{{ i.rating_datetime }}</small>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <p>No Ratings Yet</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

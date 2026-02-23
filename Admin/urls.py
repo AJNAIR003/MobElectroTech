@@ -50,6 +50,9 @@ urlpatterns = [
      path('service/',views.service,name="service"),
      path('delservice/<int:sid>',views.delservice,name="delservice"),
 
+     path('CategoryServiceReport/', views.CategoryServiceReport, name='CategoryServiceReport'),
+     path('BrandModelReport/', views.BrandModelReport, name="BrandModelReport"),
+
      path('logout/',views.logout,name="logout")
 
 ]

@@ -1,0 +1,59 @@
+{% extends 'Admin/Head.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3 class="mb-4">Brand-wise Model Report</h3>
+
+    <!-- Table -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Brand Name</th>
+                        <th>Total Models</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for brand in brand_data %}
+                    <tr>
+                        <td>{{ brand.brand_name }}</td>
+                        <td>{{ brand.model_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card">
+        <div class="card-body">
+            <h5>Graph View</h5>
+            <canvas id="brandChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('brandChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Number of Models',
+                data: {{ chart_data|safe }},
+                backgroundColor: '#198754'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

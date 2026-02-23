@@ -29,10 +29,10 @@
                 <span class="login-status online"></span>
                 <!--change to offline or busy as needed-->
               <div class="nav-profile-text d-flex flex-column pr-3">
-                <span class="font-weight-medium mb-2">{{Data.admin_name}}</span>
+                <span class="font-weight-medium mb-2">{{admindata.admin_name}}</span>
                 <span class="font-weight-normal"></span>
               </div>
-              <span class="badge badge-danger text-white ml-3 rounded">3</span>
+              <span class="badge badge-danger text-white ml-3 rounded"></span>
             </a>
           </li>
           <li class="nav-item">
@@ -92,6 +92,19 @@
               <span class="menu-title">User List</span>
             </a>
           </li>
+
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'Admin:CategoryServiceReport' %}">
+              <i class="mdi mdi-chart-bar menu-icon"></i>
+              <span class="menu-title">Category Service Report</span>
+            </a>
+          </li>
+          
+           <li class="nav-item">
+            <a class="nav-link" href="{% url 'Admin:BrandModelReport' %}">
+              <i class="mdi mdi-chart-bar menu-icon"></i>
+              <span class="menu-title">Brand Model Report</span>
+            </a>
           
           <li class="nav-item sidebar-actions">
             <div class="nav-link">
@@ -100,7 +113,7 @@
                   <p class="text-black">Notification</p>
                 </div>
                 <ul class="mt-4 pl-0">
-                  <li>Logout</li>
+                  <li><a href="{% url 'Admin:logout' %}">Logout</a></li>
                 </ul>
               </div>
             </div>

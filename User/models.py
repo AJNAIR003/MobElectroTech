@@ -11,6 +11,8 @@ class tbl_complaint(models.Model):
     complaint_reply=models.CharField(max_length=50,null=True)
     complaint_status=models.IntegerField(default=0)
     userid=models.ForeignKey(tbl_user,on_delete=models.CASCADE)
+    sellerid=models.ForeignKey(tbl_seller,on_delete=models.CASCADE)
+
 
 class tbl_booking(models.Model):
     booking_date=models.DateField(auto_now_add=True)
@@ -31,3 +33,10 @@ class tbl_servicebooking(models.Model):
     userid=models.ForeignKey(tbl_user,on_delete=models.CASCADE)
     sellerservice=models.ForeignKey(tbl_sellerservice,on_delete=models.CASCADE)
     product=models.ForeignKey(tbl_product,on_delete=models.CASCADE)
+
+class tbl_rating(models.Model):
+    rating_datetime=models.DateTimeField(auto_now_add=True)
+    rating_content=models.CharField(max_length=50)
+    rating_value=models.IntegerField(default=0)
+    product=models.ForeignKey(tbl_product,on_delete=models.CASCADE,null=True)
+    user=models.ForeignKey(tbl_user,on_delete=models.CASCADE)  

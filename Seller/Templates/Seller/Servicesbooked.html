@@ -138,13 +138,24 @@ h1 {
         <td>{{i.product.product_name}}</td>
         <td>{{i.sellerservice.service.service_name}}</td>
         <td>{{i.userid.user_name}}</td>
-        <td><a href="{% url 'Seller:ServiceBookingAccept' i.id %}">Accept</a>
+        <td>
+        {% if i.servicebooking_status == 5 %}
+        Completed
+        {% endif %}
+        {% if i.servicebooking_status == 0 %}
+            <a href="{% url 'Seller:ServiceBookingAccept' i.id %}">Accept</a>
         <br>
         <a href="{% url 'Seller:ServiceBookingReject' i.id %}">Reject</a> 
         <br>
+        {% elif i.servicebooking_status == 2 %}
         <a href="{% url 'Seller:ServiceBookingStart' i.id %}">Start</a> 
         <br>
+        {% elif i.servicebooking_status == 4 %}
         <a href="{% url 'Seller:ServiceBookingCompleted' i.id %}">Completed</a>
+        {% elif i.servicebooking_status == 3 %}
+        Rejected
+        {% endif %}
+
         </td>
 
 
