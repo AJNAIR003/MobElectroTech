@@ -224,8 +224,8 @@ a{text-decoration:none}
         <div class="qty-box">
             <button type="button" class="qty-btn minus">−</button>
             <input type="text" class="qty-input"
-                   value="{{i.cart_quantity}}"
-                   min="1" max="{{i.total_stock}}">
+       value="{{i.cart_quantity}}"
+       min="1" max="{{i.total_stock}}">
             <button type="button" class="qty-btn plus">+</button>
         </div>
     </div>
@@ -282,9 +282,18 @@ $(".plus, .minus").click(function(){
     let qty=parseInt(input.val());
     let price=parseFloat(row.data("price"));
     let id=row.data("id");
+    let max=parseInt(input.attr("max"));
 
-    if($(this).hasClass("plus")) qty++;
-    else if(qty>1) qty--;
+    if($(this).hasClass("plus")){
+        if(qty >= max){
+            alert("Stock limit reached");
+            return;
+        }
+        qty++;
+    }
+    else{
+        if(qty > 1) qty--;
+    }
 
     input.val(qty);
     row.find(".product-line-price").text((qty*price).toFixed(2));
@@ -292,12 +301,19 @@ $(".plus, .minus").click(function(){
 
     $.ajax({
         url:$("#Form").data("quantity-url"),
-        data:{QTY:qty,ALT:id}
-    });
-});
+        data:{QTY:qty,ALT:id},
+        success:function(res){
+            if(res.status==="error"){
+                alert(res.msg);
 
-$('.switch2 input').change(function(){
-    $(this).parent().toggleClass('switch2-checked');
+                input.val(res.max);
+                row.find(".product-line-price")
+                   .text((res.max*price).toFixed(2));
+
+                recalculateCart();
+            }
+        }
+    });
 });
 </script>
 

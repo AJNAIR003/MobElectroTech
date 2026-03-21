@@ -22,10 +22,13 @@ urlpatterns = [
     path('Bookservice/<int:pbid>/', views.Bookservice, name='Bookservice'),
     path('Myservice/', views.Myservice, name='Myservice'),
     path('sellerComplaint/<int:sid>/', views.sellerComplaint, name='sellerComplaint'),
-
+    path('externalservice/', views.externalservice, name='externalservice'),
     path('rating/<int:mid>',views.rating,name="rating"), 
     path('ajaxstar/',views.ajaxstar,name="ajaxstar"),
     path('starrating/',views.starrating,name="starrating"),
+    path('myexternalservice/',views.myexternalservice,name='myexternalservice'),
+    path('extservicepayment/<int:id>/', views.extservicepayment, name='extservicepayment'),
+    path('servicepayment/<int:id>/', views.servicepayment, name='servicepayment'),
     path('logout/',views.logout,name='logout'),
 
 ]

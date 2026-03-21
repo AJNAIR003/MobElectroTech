@@ -77,7 +77,8 @@
             </li>
             <li class="nav-item">
               <a class="nav-link" href="{% url 'User:Myservice' %}">My Services</a>
-            </li>
+            </li class="nav-item">
+            <li><a class="nav-link" href="{% url 'User:externalservice' %}">Request Service</a></li>
             
              <li class="nav-item">
               <a class="nav-link" href="{% url 'User:logout' %}">Logout</a>
@@ -143,6 +144,7 @@
               <li><a href="{% url 'User:viewproduct' %}">View Products</a></li>
               <li><a href="{% url 'User:Mybooking' %}">My Bookings</a></li>
               <li><a href="{% url 'User:Myservice' %}">My Services</a></li>
+
             </ul>
           </div>
         </div>

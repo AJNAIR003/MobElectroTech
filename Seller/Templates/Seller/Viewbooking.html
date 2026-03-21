@@ -129,6 +129,7 @@ table img {
                 <th>SI No</th>
                 <th>Product Name</th>
                 <th>Photo</th>
+                <th> User Address</th>
                 <th>Price</th>
                 <th>Quantity</th>
                 <th>Total Price</th>
@@ -139,6 +140,7 @@ table img {
                 <td>{{ forloop.counter }}</td>
                 <td>{{ j.product.product_name }}</td>
                 <td><img src="{{ j.product.product_photo.url }}" width="100" height="100"></td>
+                <td>{{ j.booking.userid.user_address }}</td>
                 <td>{{ j.product.product_price }}</td>
                 <td>{{ j.cart_quantity }}</td>
                 <td>

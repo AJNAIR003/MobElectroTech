@@ -1,0 +1,204 @@
+{% extends 'User/Head.html' %}
+{% block content %}
+
+<style>
+body {
+    background: #f4f6f9;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Page Title */
+.page-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 30px;
+    color: #1e293b;
+}
+
+/* Form Card */
+.form-card {
+    width: 450px;
+    background: white;
+    margin: 20px auto 40px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* Form Inputs */
+.form-card input,
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+/* Textarea Height */
+.form-card textarea {
+    height: 80px;
+}
+
+/* Submit Button */
+.submit-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Table Container */
+.table-container {
+    width: 90%;
+    margin: 0 auto 50px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    overflow-x: auto;
+}
+
+/* Table Styles */
+.service-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.service-table th {
+    background: #2563eb;
+    color: white;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.service-table td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+}
+
+/* Hover Effect */
+.service-table tr:hover {
+    background: #f1f5f9;
+}
+
+/* Status Badges */
+.status-pending { color: #f59e0b; font-weight: bold; }
+.status-accepted { color: #16a34a; font-weight: bold; }
+.status-processing { color: #0ea5e9; font-weight: bold; }
+.status-completed { color: #059669; font-weight: bold; }
+.status-rejected { color: #dc2626; font-weight: bold; }
+
+/* Pay Button */
+.pay-btn {
+    background: #16a34a;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.pay-btn:hover {
+    background: #15803d;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .service-table th,
+    .service-table td{
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .form-card {
+        width: 90%;
+    }
+}
+</style>
+
+<h2 class="page-title">Service Request</h2>
+
+<!-- Service Request Form -->
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="text" name="txt_product" placeholder="Product Name" required>
+        <input type="text" name="txt_brand" placeholder="Product Brand" required>
+        <textarea name="txt_problem" placeholder="Problem Description"></textarea>
+        <input type="file" name="txt_image">
+        <select name="seller" required>
+            <option value="">--Select Seller--</option>
+            {% for s in seller %}
+                <option value="{{ s.id }}">{{ s.seller_name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="submit-btn">Submit Request</button>
+    </form>
+</div>
+
+<!-- My Service Requests Table -->
+<h2 class="page-title">My Service Requests</h2>
+<div class="table-container">
+    <table class="service-table">
+        <tr>
+            <th>Sl No</th>
+            <th>Product</th>
+            <th>Brand</th>
+            <th>Problem</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        {% for r in requests %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.product_name }}</td>
+            <td>{{ r.product_brand }}</td>
+            <td>{{ r.problem_description }}</td>
+            <td>
+                {% if r.service_status == 0 %}
+                    <span class="status-pending">Pending</span>
+                {% elif r.service_status == 1 %}
+                    <span class="status-accepted">Accepted</span>
+                {% elif r.service_status == 3 %}
+                    <span class="status-processing">Processing</span>
+                {% elif r.service_status == 4 %}
+                    <span class="status-completed">Completed</span>
+                {% elif r.service_status == 5 %}
+                    <span class="status-completed"> Delivery Pending</span>
+                {% elif r.service_status == 6 %}
+                    <span class="status-completed">Delivery Completed</span>
+                {% elif r.service_status == 2 %}
+                    <span class="status-rejected">Rejected</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if r.service_status == 4 %}
+                    <a href="{% url 'User:extservicepayment' r.id %}">
+                        <button class="pay-btn">Pay Now</button>
+                    </a>
+                {% else %}
+                    Payment Completed
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+{% endblock %}

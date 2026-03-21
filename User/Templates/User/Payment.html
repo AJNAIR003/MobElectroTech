@@ -140,9 +140,18 @@ body form button[type="submit"]:hover {
         </tr>
         <tr>
             <td>Total Amount</td>
-            <td>{{ bookingdata.booking_amount }}</td>
+            <td>{% if bookingdata %}
+{{ bookingdata.booking_amount }}
+
+{% elif data.service_amount %}
+{{ data.service_amount }}
+
+{% elif data.servicebooking_amount %}
+{{ data.servicebooking_amount }}
+
+{% endif %}</td>
         </tr>
-            <td colspan="2" align="center"><button type="submit">Pay Now</button></td>
+            <td colspan="2" align="center"><a href="{% url 'User:payment' %}"></a><button type="submit">Pay Now</button></td>
         </tr>
     </table>
     </form>

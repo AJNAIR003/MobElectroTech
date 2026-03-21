@@ -121,6 +121,16 @@ def Ajaxmodel(request):
 
 def viewmore(request,pid):
     productdata=tbl_product.objects.get(id=pid)
+    total_stock = tbl_stock.objects.filter(
+        product=productdata
+    ).aggregate(total=Sum('stock_count'))['total'] or 0
+
+    total_cart = tbl_cart.objects.filter(
+        product=productdata,
+        cart_status=1
+    ).aggregate(total=Sum('cart_quantity'))['total'] or 0
+
+    available = total_stock - total_cart
     gallerydata=tbl_gallery.objects.filter(product=pid)
     data=tbl_user.objects.get(id=request.session['uid'])
     email=data.user_email
@@ -132,7 +142,7 @@ def viewmore(request,pid):
             settings.EMAIL_HOST_USER,
             [email],
             )
-    return render(request,"User/Viewmore.html",{'productdata':productdata,'gallerydata':gallerydata})
+    return render(request,"User/Viewmore.html",{'productdata':productdata,'gallerydata':gallerydata,'available': available,})
 
 def addtocart(request,ptid):
     userdata=tbl_user.objects.get(id=request.session['uid'])
@@ -155,52 +165,104 @@ def addtocart(request,ptid):
 def MyCart(request):
     if "uid" not in request.session:
         return redirect("Guest:Login")
+
+    if request.method == "POST":
+        bookingdata = tbl_booking.objects.get(id=request.session["bookingid"])
+        bookingdata.booking_amount = request.POST.get("carttotalamt")
+        bookingdata.booking_status = 1
+        bookingdata.save()
+
+        cart = tbl_cart.objects.filter(booking=bookingdata)
+
+        # 🔥 REDUCE STOCK HERE
+        for i in cart:
+            qty = i.cart_quantity
+            stocks = tbl_stock.objects.filter(product=i.product).order_by('stock_date')
+
+            for s in stocks:
+                if qty <= 0:
+                    break
+
+                if s.stock_count >= qty:
+                    s.stock_count -= qty
+                    s.save()
+                    qty = 0
+                else:
+                    qty -= s.stock_count
+                    s.stock_count = 0
+                    s.save()
+
+            i.cart_status = 1
+            i.save()
+
+        return redirect("User:payment")
+
     else:
-        if request.method=="POST":
-            bookingdata=tbl_booking.objects.get(id=request.session["bookingid"])
-            bookingdata.booking_amount=request.POST.get("carttotalamt")
-            bookingdata.booking_status=1
-            bookingdata.save()
-            cart = tbl_cart.objects.filter(booking=bookingdata)
+        bookcount = tbl_booking.objects.filter(
+            userid=request.session["uid"],
+            booking_status=0
+        ).count()
+
+        if bookcount > 0:
+            book = tbl_booking.objects.get(
+                userid=request.session["uid"],
+                booking_status=0
+            )
+            request.session["bookingid"] = book.id
+
+            cart = tbl_cart.objects.filter(booking=book)
+
             for i in cart:
-                i.cart_status = 1
-                i.save()
-            return redirect("User:payment")
+                total_stock = tbl_stock.objects.filter(
+                    product=i.product
+                ).aggregate(total=Sum('stock_count'))['total'] or 0
+
+                total_cart = tbl_cart.objects.filter(
+                    product=i.product,
+                    cart_status=1
+                ).aggregate(total=Sum('cart_quantity'))['total'] or 0
+
+                i.total_stock = max(total_stock - total_cart, 0)
+
+            return render(request, "User/MyCart.html", {'cartdata': cart})
+
         else:
-            bookcount = tbl_booking.objects.filter(userid=request.session["uid"],booking_status=0).count()
-            if bookcount > 0:
-                book = tbl_booking.objects.get(userid=request.session["uid"],booking_status=0)
-                request.session["bookingid"] = book.id
-                cart = tbl_cart.objects.filter(booking=book)
-                for i in cart:
-                    total_stock = tbl_stock.objects.filter(product=i.product.id).aggregate(total=Sum('stock_count'))['total']
-                    total_cart = tbl_cart.objects.filter(product=i.product.id, cart_status=1).aggregate(total=Sum('cart_quantity'))['total']
-                    # print(total_stock)
-                    # print(total_cart)
-                    if total_stock is None:
-                        total_stock = 0
-                    if total_cart is None:
-                        total_cart = 0
-                    total =  total_stock - total_cart
-                    i.total_stock = total
-                return render(request,"User/MyCart.html",{'cartdata':cart})
-            else:
-                return render(request,"User/MyCart.html")
+            return render(request, "User/MyCart.html")
    
 def DelCart(request,did):
    tbl_cart.objects.get(id=did).delete()
    return redirect("User:MyCart")
 
 def CartQty(request):
-    if "uid" not in request.session:
-        return redirect("Guest:Login")
-    else:
-        qty=request.GET.get('QTY')
-        cartid=request.GET.get('ALT')
-        cartdata=tbl_cart.objects.get(id=cartid)
-        cartdata.cart_quantity=qty
-        cartdata.save()
-        return redirect("User:MyCart")
+    qty = int(request.GET.get("QTY"))
+    cartid = request.GET.get("ALT")
+
+    cart = tbl_cart.objects.get(id=cartid)
+    product = cart.product
+
+    total_stock = tbl_stock.objects.filter(
+        product=product
+    ).aggregate(total=Sum('stock_count'))['total'] or 0
+
+    total_cart = tbl_cart.objects.filter(
+        product=product,
+        cart_status=1
+    ).exclude(id=cartid).aggregate(total=Sum('cart_quantity'))['total'] or 0
+
+    available = total_stock - total_cart
+
+    # 🚨 BLOCK EXCEED
+    if qty > available:
+        return JsonResponse({
+            "status": "error",
+            "msg": "Stock limit exceeded",
+            "max": available
+        })
+
+    cart.cart_quantity = qty
+    cart.save()
+
+    return JsonResponse({"status": "success"})
 
 def payment(request):
     if "uid" not in request.session:
@@ -313,7 +375,61 @@ def starrating(request):
     # print(rlen)
     result = {"five":five,"four":four,"three":three,"two":two,"one":one,"total_review":ratecount}
     return JsonResponse(result)
+def externalservice(request):
 
+    if "uid" not in request.session:
+        return redirect("Guest:Login")
+
+    seller = tbl_seller.objects.all()
+    requests = tbl_externalservice.objects.filter(userid=request.session["uid"])
+
+    if request.method == "POST":
+        tbl_externalservice.objects.create(
+            product_name=request.POST.get("txt_product"),
+            product_brand=request.POST.get("txt_brand"),
+            problem_description=request.POST.get("txt_problem"),
+            product_image=request.FILES.get("txt_image"),
+            sellerid=tbl_seller.objects.get(id=request.POST.get("seller")),
+            userid=tbl_user.objects.get(id=request.session["uid"])
+        )
+
+        return redirect("User:externalservice")
+
+    return render(
+        request,
+        "User/ExternalService.html",
+        {"seller": seller, "requests": requests}
+    )
+def myexternalservice(request):
+    data=tbl_externalservice.objects.filter(userid=request.session["uid"])
+    return render(request,"User/MyExternalService.html",{"data":data})
+
+def extservicepayment(request,id):
+    data = tbl_externalservice.objects.get(id=id)
+
+    if request.method == "POST":
+        data.service_status = 5   # 5 = Paid
+        data.save()
+
+        return render(request,"User/Payment.html",{
+            "msg":"Payment Successful"
+        })
+
+    return render(request,"User/Payment.html",{
+        'data':data
+    })
+
+def servicepayment(request,id):
+
+    data = tbl_servicebooking.objects.get(id=id)
+
+    if request.method == "POST":
+        data.servicebooking_status = 6
+        data.save()
+
+        return redirect("User:Myservice")
+
+    return render(request,"User/Payment.html",{"data":data})
 def logout(request):
     del request.session["uid"]
     return redirect("Guest:Login")

@@ -1,0 +1,93 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">Service Report</h2>
+
+    <!-- ✅ DATE FORM (Always Visible) -->
+    <form method="GET" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label>From Date</label>
+            <input type="date" name="from_date" class="form-control" value="{{ from_date }}">
+        </div>
+
+        <div class="col-md-3">
+            <label>To Date</label>
+            <input type="date" name="to_date" class="form-control" value="{{ to_date }}">
+        </div>
+
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </form>
+
+    <!-- ✅ Only Report Section Should Be Conditional -->
+    {% if from_date and to_date %}
+
+    <div class="row text-center">
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow">
+                <h4>Total Services</h4>
+                <h2>{{ total }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow">
+                <h4>Pending</h4>
+                <h2>{{ pending }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow">
+                <h4>Completed</h4>
+                <h2>{{ completed }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow">
+                <h4>Total Completed Amount</h4>
+<h2>₹ {{ total_amount }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <canvas id="serviceChart"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+    const ctx = document.getElementById('serviceChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Pending', 'Accepted', 'Completed', 'Cancelled'],
+            datasets: [{
+                label: 'Service Status',
+                data: [{{ pending }}, {{ accepted }}, {{ completed }}, {{ cancelled }}],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+    </script>
+
+    {% else %}
+        <div class="alert alert-info text-center">
+            Please select From Date and To Date to view report.
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

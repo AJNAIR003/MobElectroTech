@@ -227,7 +227,9 @@
                 {% elif i.user_status == 2 %}
                 Rejected
                 {% endif %}
+                    <a href="{% url 'Admin:rejectuser' i.id %}">Reject</a>
                 </td>
+                
             </tr>
             {% endfor %}
         </table>
@@ -269,6 +271,7 @@
                 {% elif i.user_status == 2 %}
                 Rejected
                 {% endif %}
+                 <a href="{% url 'Admin:acceptuser' i.id %}">Accept</a>
                 </td>
             </tr>
             {% endfor %}

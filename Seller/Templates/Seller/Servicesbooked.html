@@ -154,11 +154,20 @@ h1 {
         <a href="{% url 'Seller:ServiceBookingCompleted' i.id %}">Completed</a>
         {% elif i.servicebooking_status == 3 %}
         Rejected
+        {% elif i.servicebooking_status == 5 %}
+        Service Completed Pending Payment
+        {% elif i.servicebooking_status == 6 %}
+        Service Completed Payment Completed
+        <br>
+        Address: {{i.userid.user_address}}
+        <br>
+        <a style="border: none; background-color: #3b82f6; color: black;" href="{% url 'Seller:completedelivery' i.id %}">Complete Delivery</a>
+        {% elif i.servicebooking_status == 7 %}
+        Service Completed Payment Completed Delivery Completed
+        {% else %}
+            Nil
         {% endif %}
-
         </td>
-
-
 
     </tr>
     {% endfor %}

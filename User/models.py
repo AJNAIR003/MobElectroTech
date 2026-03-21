@@ -40,3 +40,14 @@ class tbl_rating(models.Model):
     rating_value=models.IntegerField(default=0)
     product=models.ForeignKey(tbl_product,on_delete=models.CASCADE,null=True)
     user=models.ForeignKey(tbl_user,on_delete=models.CASCADE)  
+
+class tbl_externalservice(models.Model):
+    externalservice_date = models.DateField(auto_now_add=True)
+    product_name = models.CharField(max_length=100)
+    product_brand = models.CharField(max_length=100)
+    problem_description = models.TextField()
+    product_image = models.FileField(upload_to='ExternalService/')
+    service_status = models.IntegerField(default=0)
+    service_amount = models.CharField(max_length=50,null=True)
+    userid = models.ForeignKey(tbl_user,on_delete=models.CASCADE)
+    sellerid = models.ForeignKey(tbl_seller,on_delete=models.CASCADE)

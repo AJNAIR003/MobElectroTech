@@ -1,0 +1,129 @@
+{% extends 'Seller/Head.html' %}
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.report-container {
+    width: 90%;
+    max-width: 1000px;
+    margin: auto;
+    text-align: center;
+}
+
+.filter-box {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.filter-box input {
+    padding: 8px;
+    margin: 5px;
+}
+
+.filter-box button {
+    padding: 8px 15px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.filter-box button:hover {
+    background: #15803d;
+}
+
+.card-container {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    width: 250px;
+    padding: 20px;
+    margin: 10px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    margin: 10px 0;
+    color: #16a34a;
+}
+</style>
+
+<div class="report-container">
+
+<h2>📊 Booking Report</h2>
+
+<div class="filter-box">
+    <form method="get">
+        From: <input type="date" name="from_date" value="{{ from_date }}">
+        To: <input type="date" name="to_date" value="{{ to_date }}">
+        <button type="submit">Generate Report</button>
+    </form>
+</div>
+
+{% if show_report %}
+
+<div class="card-container">
+
+    <div class="card">
+        <h4>Total Bookings</h4>
+        <h3>{{ total_bookings }}</h3>
+    </div>
+
+    <div class="card">
+        <h4>Delivered Bookings</h4>
+        <h3>{{ total_delivered }}</h3>
+    </div>
+
+    <div class="card">
+        <h4>Total Amount</h4>
+        <h3>₹ {{ total_amount }}</h3>
+    </div>
+
+</div>
+
+<canvas id="bookingChart" width="400" height="150"></canvas>
+
+<script>
+const ctx = document.getElementById('bookingChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Total Bookings', 'Delivered Bookings'],
+        datasets: [{
+            label: 'Booking Analysis',
+            data: [{{ total_bookings }}, {{ total_delivered }}],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+{% endif %}
+
+</div>
+
+{% endblock %}
